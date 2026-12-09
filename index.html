@@ -5,7 +5,7 @@
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>❤ Surat untuk Keycaa</title>
+    <title>❤ Surat untuk Keyca</title>
     <style>
       * {
         margin: 0;
@@ -42,9 +42,10 @@
         z-index: 0;
         pointer-events: none;
         overflow: hidden;
+        transform: translateZ(0);
       }
 
-      /* ─── Hati jatuh ─── */
+      /* ─── Hati jatuh (Dioptimasi) ─── */
       .falling-heart {
         position: absolute;
         top: -10%;
@@ -53,12 +54,11 @@
         animation: fall linear infinite;
         pointer-events: none;
         will-change: transform;
-        text-shadow: 0 0 20px rgba(233, 30, 99, 0.15);
       }
 
       @keyframes fall {
         0% {
-          transform: translateY(0) translateX(0) rotate(0deg) scale(0.6);
+          transform: translate3d(0, 0, 0) rotate(0deg) scale(0.6);
           opacity: 0.2;
         }
         10% {
@@ -68,28 +68,26 @@
           opacity: 0.7;
         }
         100% {
-          transform: translateY(110vh) translateX(var(--drift, 40px))
+          transform: translate3d(var(--drift, 40px), 110vh, 0)
             rotate(720deg) scale(0.4);
           opacity: 0.1;
         }
       }
 
-      /* ─── Amplop / Surat ─── */
+      /* ─── Amplop / Surat (Ringan tanpa backdrop-filter) ─── */
       .envelope {
         position: relative;
         z-index: 1;
         max-width: 520px;
         width: 100%;
-        background: rgba(255, 255, 255, 0.6);
-        backdrop-filter: blur(12px);
+        background: rgba(255, 255, 255, 0.85);
         border-radius: 40px;
         padding: 40px 30px 50px;
-        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1),
-          0 8px 24px rgba(233, 30, 99, 0.08);
-        border: 1px solid rgba(255, 255, 255, 0.7);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08),
+          0 5px 15px rgba(233, 30, 99, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.9);
         text-align: center;
-        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
-          box-shadow 0.3s ease;
+        transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
         overflow: hidden;
       }
 
@@ -99,21 +97,15 @@
         inset: 0;
         background: radial-gradient(
           circle at 30% 20%,
-          rgba(255, 182, 193, 0.2) 0%,
+          rgba(255, 182, 193, 0.25) 0%,
           transparent 60%
         );
         pointer-events: none;
         border-radius: 40px;
       }
 
-      .envelope:hover {
-        transform: scale(1.02) translateY(-6px);
-        box-shadow: 0 30px 80px rgba(233, 30, 99, 0.15);
-      }
-
       .envelope:active {
         transform: scale(0.96);
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
       }
 
       /* ─── Dekorasi ─── */
@@ -177,7 +169,7 @@
 
       .sub-text {
         font-size: clamp(1rem, 2.5vw, 1.3rem);
-        color: rgba(233, 30, 99, 0.65);
+        color: rgba(233, 30, 99, 0.75);
         font-weight: 500;
         margin-top: 16px;
         letter-spacing: 0.03em;
@@ -192,14 +184,14 @@
         background: rgba(233, 30, 99, 0.08);
         padding: 4px 14px;
         border-radius: 30px;
-        border: 1px solid rgba(233, 30, 99, 0.1);
+        border: 1px solid rgba(233, 30, 99, 0.12);
         font-size: 0.85rem;
       }
 
       .click-hint {
         margin-top: 28px;
         font-size: clamp(0.8rem, 1.6vw, 1rem);
-        color: rgba(0, 0, 0, 0.3);
+        color: rgba(0, 0, 0, 0.4);
         letter-spacing: 0.06em;
         display: flex;
         align-items: center;
@@ -211,11 +203,11 @@
       @keyframes hintPulse {
         0%,
         100% {
-          opacity: 0.4;
+          opacity: 0.5;
           transform: scale(1);
         }
         50% {
-          opacity: 0.9;
+          opacity: 0.95;
           transform: scale(1.04);
         }
       }
@@ -225,21 +217,19 @@
         font-size: 1.2rem;
       }
 
-      /* ─── Hiasan garis ─── */
       .divider {
         width: 60px;
         height: 2px;
         background: linear-gradient(
           90deg,
           transparent,
-          rgba(233, 30, 99, 0.2),
+          rgba(233, 30, 99, 0.25),
           transparent
         );
         margin: 16px auto 12px;
         border-radius: 4px;
       }
 
-      /* ─── Responsif ─── */
       @media (max-width: 480px) {
         .envelope {
           padding: 30px 20px 40px;
@@ -271,10 +261,8 @@
     </style>
   </head>
   <body>
-    <!-- ─── Container untuk hati jatuh ─── -->
     <div id="hearts-container"></div>
 
-    <!-- ─── Amplop / Surat ─── -->
     <div
       class="envelope"
       id="surat"
@@ -296,13 +284,11 @@
       (function () {
         "use strict";
 
-        // ─── DOM ───
         const surat = document.getElementById("surat");
         const heartsContainer = document.getElementById("hearts-container");
 
-        // ─── Hati jatuh (Falling Hearts) ───
         const HEART_EMOJIS = ["❤️", "💕", "💗", "💖", "♥️", "💘", "💝"];
-        const MAX_HEARTS = 35;
+        const MAX_HEARTS = 22; // Dikurangi dari 35 agar ringan di HP
 
         function createFallingHeart() {
           if (heartsContainer.children.length >= MAX_HEARTS) return;
@@ -312,32 +298,25 @@
           el.textContent =
             HEART_EMOJIS[Math.floor(Math.random() * HEART_EMOJIS.length)];
 
-          // Posisi horizontal acak (0% - 100%)
           const left = Math.random() * 100;
           el.style.left = left + "%";
 
-          // Ukuran acak (0.8rem - 2.8rem)
-          const size = 0.8 + Math.random() * 2.0;
+          const size = 0.8 + Math.random() * 1.8;
           el.style.fontSize = size + "rem";
 
-          // Durasi jatuh acak (6s - 16s)
-          const duration = 6 + Math.random() * 10;
+          const duration = 6 + Math.random() * 9;
           el.style.animationDuration = duration + "s";
 
-          // Drift (goyangan horizontal) acak (-80px sampai 80px)
-          const drift = (Math.random() - 0.5) * 160;
+          const drift = (Math.random() - 0.5) * 140;
           el.style.setProperty("--drift", drift + "px");
 
-          // Opacity awal acak
-          el.style.opacity = 0.3 + Math.random() * 0.5;
+          el.style.opacity = 0.35 + Math.random() * 0.45;
 
-          // Delay acak (0 - 5s) agar tidak serempak
-          const delay = Math.random() * 5;
+          const delay = Math.random() * 4;
           el.style.animationDelay = delay + "s";
 
           heartsContainer.appendChild(el);
 
-          // Hapus setelah animasi selesai + sedikit buffer
           const totalTime = (duration + delay) * 1000 + 500;
           setTimeout(() => {
             if (el.parentNode) {
@@ -346,29 +325,18 @@
           }, totalTime);
         }
 
-        // ─── Spawner hati jatuh ───
         function startFallingHearts() {
-          // Buat beberapa langsung
-          for (let i = 0; i < 12; i++) {
-            setTimeout(() => createFallingHeart(), i * 300);
+          for (let i = 0; i < 8; i++) {
+            setTimeout(() => createFallingHeart(), i * 350);
           }
 
-          // Spawn terus menerus
           setInterval(() => {
             if (heartsContainer.children.length < MAX_HEARTS) {
               createFallingHeart();
             }
-            // Kadang spawn 2 sekaligus jika sepi
-            if (
-              heartsContainer.children.length < MAX_HEARTS * 0.6 &&
-              Math.random() < 0.4
-            ) {
-              setTimeout(() => createFallingHeart(), 200);
-            }
-          }, 900);
+          }, 1100);
         }
 
-        // ─── Redirect ke index.html ───
         function bukaSurat() {
           surat.style.transition = "transform 0.15s ease, opacity 0.2s ease";
           surat.style.transform = "scale(0.92)";
@@ -379,11 +347,10 @@
           }, 200);
         }
 
-        // ─── Event ───
         surat.addEventListener("click", bukaSurat);
         surat.addEventListener(
           "touchstart",
-          function (e) {
+          function () {
             if (!this._clicked) {
               this._clicked = true;
               bukaSurat();
@@ -402,10 +369,7 @@
           }
         });
 
-        // ─── Start ───
         startFallingHearts();
-
-        console.log("💌 Surat untuk Nisa siap dibuka! Hati berjatuhan 💕");
       })();
     </script>
   </body>
